@@ -73,7 +73,10 @@ class _MainCustomerHomeState extends State<MainCustomerHome> {
       _openedActiveRide = true;
 
       await Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => RideTrackingScreen(rideId: rideId, onRideEnded: () {  },)),
+        MaterialPageRoute(
+          builder: (_) =>
+              RideTrackingScreen(rideId: rideId, onRideEnded: () {}),
+        ),
       );
 
       if (!mounted) return;
@@ -278,7 +281,14 @@ class _MainCustomerHomeState extends State<MainCustomerHome> {
                 ],
               ),
 
-              const SizedBox(height: 20),
+              const SizedBox(height: 25),
+
+              // ==================================================
+              // SMALL MOVING ANIMATION
+              // ==================================================
+              const Center(child: _BottomMovingAnimation()),
+
+              const SizedBox(height: 14),
 
               // ==================================================
               // FOOTER
@@ -356,6 +366,92 @@ class _MainCustomerHomeState extends State<MainCustomerHome> {
 }
 
 // ============================================================
+// SMALL BOTTOM MOVING ANIMATION
+// ============================================================
+
+class _BottomMovingAnimation extends StatefulWidget {
+  const _BottomMovingAnimation();
+
+  @override
+  State<_BottomMovingAnimation> createState() => _BottomMovingAnimationState();
+}
+
+class _BottomMovingAnimationState extends State<_BottomMovingAnimation>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
+
+    _animation = Tween<double>(
+      begin: -18,
+      end: 18,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (context, child) {
+        return Transform.translate(
+          offset: Offset(_animation.value, 0),
+          child: child,
+        );
+      },
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: const BoxDecoration(
+              color: senmiLightPurple,
+              shape: BoxShape.circle,
+            ),
+          ),
+
+          const SizedBox(width: 6),
+
+          Container(
+            width: 24,
+            height: 3,
+            decoration: BoxDecoration(
+              color: senmiLightPurple.withOpacity(0.35),
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+
+          const SizedBox(width: 6),
+
+          Container(
+            width: 7,
+            height: 7,
+            decoration: const BoxDecoration(
+              color: senmiPurple,
+              shape: BoxShape.circle,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================
 // SERVICE CARD
 // ============================================================
 
@@ -417,9 +513,7 @@ class _ServiceCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ==================================================
-              // IMAGE - USE AVAILABLE CARD WIDTH
-              // ==================================================
+              // IMAGE
 
               Container(
                 width: double.infinity,

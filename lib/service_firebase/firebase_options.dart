@@ -59,11 +59,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCRrF0kw8QZXDr2PLcIPmGRJRkblcXc-rw',
-    appId: '1:48776237975:ios:8f254ccb61871f4a45aad2',
+    appId: '1:48776237975:ios:8ca38ae4dc6eba1a45aad2',
     messagingSenderId: '48776237975',
     projectId: 'senmi-94326',
     storageBucket: 'senmi-94326.firebasestorage.app',
-    iosBundleId: 'com.example.senmi',
+    iosBundleId: 'com.senmi.app',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
