@@ -152,7 +152,6 @@ class _MainCustomerHomeState extends State<MainCustomerHome> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // BRAND
-
                     Row(
                       children: [
                         Container(
@@ -240,7 +239,6 @@ class _MainCustomerHomeState extends State<MainCustomerHome> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // RIDE
-
                   Expanded(
                     child: _ServiceCard(
                       image: "assets/mainhome/senmi_ride.png",
@@ -281,12 +279,12 @@ class _MainCustomerHomeState extends State<MainCustomerHome> {
                 ],
               ),
 
-              const SizedBox(height: 25),
+              const SizedBox(height: 65),
 
               // ==================================================
-              // SMALL MOVING ANIMATION
+              // PROFESSIONAL SENMI JOURNEY ANIMATION
               // ==================================================
-              const Center(child: _BottomMovingAnimation()),
+              const _BottomMovingAnimation(),
 
               const SizedBox(height: 14),
 
@@ -366,7 +364,7 @@ class _MainCustomerHomeState extends State<MainCustomerHome> {
 }
 
 // ============================================================
-// SMALL BOTTOM MOVING ANIMATION
+// PROFESSIONAL SENMI JOURNEY ANIMATION
 // ============================================================
 
 class _BottomMovingAnimation extends StatefulWidget {
@@ -378,8 +376,7 @@ class _BottomMovingAnimation extends StatefulWidget {
 
 class _BottomMovingAnimationState extends State<_BottomMovingAnimation>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _animation;
+  late final AnimationController _controller;
 
   @override
   void initState() {
@@ -387,13 +384,8 @@ class _BottomMovingAnimationState extends State<_BottomMovingAnimation>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat(reverse: true);
-
-    _animation = Tween<double>(
-      begin: -18,
-      end: 18,
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
+      duration: const Duration(seconds: 8),
+    )..repeat();
   }
 
   @override
@@ -404,50 +396,419 @@ class _BottomMovingAnimationState extends State<_BottomMovingAnimation>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _animation,
-      builder: (context, child) {
-        return Transform.translate(
-          offset: Offset(_animation.value, 0),
-          child: child,
-        );
-      },
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(
-              color: senmiLightPurple,
-              shape: BoxShape.circle,
-            ),
-          ),
-
-          const SizedBox(width: 6),
-
-          Container(
-            width: 24,
-            height: 3,
-            decoration: BoxDecoration(
-              color: senmiLightPurple.withOpacity(0.35),
-              borderRadius: BorderRadius.circular(10),
-            ),
-          ),
-
-          const SizedBox(width: 6),
-
-          Container(
-            width: 7,
-            height: 7,
-            decoration: const BoxDecoration(
-              color: senmiPurple,
-              shape: BoxShape.circle,
-            ),
+    return Container(
+      width: double.infinity,
+      height: 100,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF281044), Color(0xFF581C87), Color(0xFF32105D)],
+        ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: senmiPurple.withOpacity(0.20),
+            blurRadius: 20,
+            offset: const Offset(0, 9),
           ),
         ],
       ),
+      clipBehavior: Clip.antiAlias,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          final progress = _controller.value;
+
+          return LayoutBuilder(
+            builder: (context, constraints) {
+              final carWidth = 65.0;
+              final leftPadding = 43.0;
+              final rightPadding = 43.0;
+
+              final travelDistance =
+                  constraints.maxWidth - carWidth - leftPadding - rightPadding;
+
+              final carLeft = leftPadding + (travelDistance * progress);
+
+              return Stack(
+                clipBehavior: Clip.hardEdge,
+                children: [
+                  // BACKGROUND GLOW
+                  Positioned(
+                    right: -40,
+                    top: -65,
+                    child: Container(
+                      width: 180,
+                      height: 180,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withOpacity(0.045),
+                      ),
+                    ),
+                  ),
+
+                  Positioned(
+                    left: -50,
+                    bottom: 5,
+                    child: Container(
+                      width: 150,
+                      height: 150,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: const Color(0xFFA855F7).withOpacity(0.09),
+                      ),
+                    ),
+                  ),
+
+                  // CITY SKYLINE
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 29,
+                    child: CustomPaint(
+                      size: const Size(double.infinity, 75),
+                      painter: _SenmiCityPainter(),
+                    ),
+                  ),
+
+                  // ROUTE LINE
+                  Positioned(
+                    left: 32,
+                    right: 32,
+                    bottom: 43,
+                    child: CustomPaint(
+                      size: const Size(double.infinity, 35),
+                      painter: _SenmiRoutePainter(progress),
+                    ),
+                  ),
+
+                  // PICKUP PIN
+                  const Positioned(
+                    left: 25,
+                    bottom: 60,
+                    child: _JourneyPin(icon: Icons.my_location_rounded),
+                  ),
+
+                  // DESTINATION PIN
+                  const Positioned(
+                    right: 25,
+                    bottom: 60,
+                    child: _JourneyPin(icon: Icons.location_on_rounded),
+                  ),
+
+                  // MOVING CAR
+                  Positioned(
+                    left: carLeft,
+                    bottom: 47,
+                    child: const _SenmiCar(),
+                  ),
+
+                  // ROAD
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    child: Container(
+                      height: 25,
+                      color: const Color(0xFF170A28).withOpacity(0.70),
+                      child: Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: List.generate(
+                            8,
+                            (index) => Container(
+                              width: 22,
+                              height: 2,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.35),
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          );
+        },
+      ),
     );
+  }
+}
+
+// ============================================================
+// JOURNEY LOCATION PIN
+// ============================================================
+
+class _JourneyPin extends StatelessWidget {
+  final IconData icon;
+
+  const _JourneyPin({required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 25,
+      height: 25,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.20),
+            blurRadius: 9,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Icon(icon, size: 14, color: senmiPurple),
+    );
+  }
+}
+
+// ============================================================
+// SENMI CAR
+// ============================================================
+
+class _SenmiCar extends StatelessWidget {
+  const _SenmiCar();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 65,
+      height: 42,
+      child: Stack(
+        children: [
+          // CAR SHADOW
+          Positioned(
+            left: 5,
+            right: 3,
+            bottom: 3,
+            child: Container(
+              height: 8,
+              decoration: BoxDecoration(
+                color: Colors.black.withOpacity(0.25),
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+          ),
+
+          // CAR BODY
+          Positioned(
+            left: 2,
+            right: 2,
+            bottom: 8,
+            child: Container(
+              height: 19,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Colors.white, Color(0xFFE8DDF5)],
+                ),
+                borderRadius: BorderRadius.circular(9),
+                border: Border.all(color: Colors.white, width: 1),
+              ),
+            ),
+          ),
+
+          // CAR ROOF
+          Positioned(
+            left: 15,
+            right: 13,
+            bottom: 24,
+            child: Container(
+              height: 12,
+              decoration: BoxDecoration(
+                color: const Color(0xFFBCA5D7),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(10),
+                ),
+                border: Border.all(color: Colors.white, width: 1.5),
+              ),
+            ),
+          ),
+
+          // FRONT WINDOW
+          Positioned(
+            right: 15,
+            bottom: 26,
+            child: Container(
+              width: 11,
+              height: 8,
+              decoration: BoxDecoration(
+                color: const Color(0xFF43235F),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+
+          // REAR WINDOW
+          Positioned(
+            left: 18,
+            bottom: 26,
+            child: Container(
+              width: 10,
+              height: 8,
+              decoration: BoxDecoration(
+                color: const Color(0xFF43235F),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+
+          // FRONT LIGHT
+          Positioned(
+            right: 2,
+            bottom: 15,
+            child: Container(
+              width: 5,
+              height: 5,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFD98A),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+
+          // REAR LIGHT
+          Positioned(
+            left: 2,
+            bottom: 15,
+            child: Container(
+              width: 4,
+              height: 5,
+              decoration: BoxDecoration(
+                color: const Color(0xFFFCA5A5),
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ),
+
+          // WHEELS
+          const Positioned(left: 11, bottom: 3, child: _CarWheel()),
+
+          const Positioned(right: 11, bottom: 3, child: _CarWheel()),
+        ],
+      ),
+    );
+  }
+}
+
+// ============================================================
+// CAR WHEEL
+// ============================================================
+
+class _CarWheel extends StatelessWidget {
+  const _CarWheel();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 12,
+      height: 12,
+      decoration: BoxDecoration(
+        color: const Color(0xFF17121D),
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFFB8A7C8), width: 2),
+      ),
+    );
+  }
+}
+
+// ============================================================
+// CITY SKYLINE PAINTER
+// ============================================================
+
+class _SenmiCityPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final buildings = [
+      Rect.fromLTWH(0, 35, 28, 40),
+      Rect.fromLTWH(34, 18, 25, 57),
+      Rect.fromLTWH(65, 30, 32, 45),
+      Rect.fromLTWH(105, 8, 30, 67),
+      Rect.fromLTWH(143, 27, 25, 48),
+      Rect.fromLTWH(178, 15, 34, 60),
+      Rect.fromLTWH(220, 32, 28, 43),
+      Rect.fromLTWH(258, 10, 30, 65),
+      Rect.fromLTWH(298, 25, 34, 50),
+      Rect.fromLTWH(340, 15, 30, 60),
+      Rect.fromLTWH(378, 34, 28, 41),
+    ];
+
+    final buildingPaint = Paint()..color = Colors.white.withOpacity(0.075);
+
+    final windowPaint = Paint()..color = Colors.white.withOpacity(0.12);
+
+    for (final building in buildings) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(building, const Radius.circular(3)),
+        buildingPaint,
+      );
+
+      for (double x = building.left + 7; x < building.right - 4; x += 10) {
+        for (double y = building.top + 8; y < building.bottom - 5; y += 12) {
+          canvas.drawRect(Rect.fromLTWH(x, y, 3, 4), windowPaint);
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ============================================================
+// ANIMATED ROUTE PAINTER
+// ============================================================
+
+class _SenmiRoutePainter extends CustomPainter {
+  final double progress;
+
+  _SenmiRoutePainter(this.progress);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 20)
+      ..cubicTo(size.width * 0.25, 0, size.width * 0.65, 35, size.width, 15);
+
+    // FULL ROUTE
+    final backgroundPaint = Paint()
+      ..color = Colors.white.withOpacity(0.25)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawPath(path, backgroundPaint);
+
+    // ANIMATED ROUTE
+    final pathMetrics = path.computeMetrics().toList();
+
+    if (pathMetrics.isNotEmpty) {
+      final metric = pathMetrics.first;
+
+      final animatedLength = metric.length * progress;
+
+      final animatedPath = metric.extractPath(0, animatedLength);
+
+      final activePaint = Paint()
+        ..color = const Color(0xFFD8B4FE)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..strokeCap = StrokeCap.round;
+
+      canvas.drawPath(animatedPath, activePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SenmiRoutePainter oldDelegate) {
+    return oldDelegate.progress != progress;
   }
 }
 
@@ -514,7 +875,6 @@ class _ServiceCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // IMAGE
-
               Container(
                 width: double.infinity,
                 height: 108,
