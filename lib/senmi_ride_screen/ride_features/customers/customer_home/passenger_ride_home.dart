@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:senmi/main.dart';
+import 'package:senmi/senmi_ride_screen/ride_features/customers/customer_history/ride_history_screen.dart';
 import 'package:senmi/senmi_ride_screen/ride_features/customers/customer_map_tracking/customer_ride_tracking_screen.dart';
 import 'package:senmi/services/package_api_service.dart';
 import 'package:senmi/senmi_shared_account/customer_profiles/account_profile_screen.dart';
@@ -52,6 +53,8 @@ class _RideHomeState extends State<RideHome> {
 
   bool selectingPickup = false;
   bool selectingDestination = false;
+  List<dynamic> recentRides = [];
+  bool loadingRecentRides = true;
 
   // ============================================================
   // FARE STATE
@@ -73,6 +76,7 @@ class _RideHomeState extends State<RideHome> {
 
     destinationAddress = widget.initialDestinationAddress;
 
+    _loadRecentRides();
     // ----------------------------------------------------------
     // REBOOK
     // If a previous ride was supplied, calculate the new fare
@@ -121,6 +125,101 @@ class _RideHomeState extends State<RideHome> {
     );
   }
 
+  Widget _recentRideCard(Map<String, dynamic> ride, bool isDark) {
+    final pickup = ride['pickup_address']?.toString() ?? 'Pickup';
+    final destination =
+        ride['destination_address']?.toString() ?? 'Destination';
+    final status = ride['status']?.toString() ?? 'Unknown';
+    final fare = ride['fare']?.toString() ?? '0';
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF252525) : Colors.white,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: isDark ? Colors.white12 : Colors.black12),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.route, color: senmiRidePurple, size: 18),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  pickup,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  destination,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: isDark ? Colors.white60 : Colors.black54,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(width: 8),
+
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '₦$fare',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: isDark ? Colors.white : Colors.black87,
+                ),
+              ),
+              Text(
+                status,
+                style: const TextStyle(
+                  fontSize: 9,
+                  color: senmiRidePurple,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _loadRecentRides() async {
+    try {
+      final result = await RideService.getRideHistory();
+
+      if (!mounted) return;
+
+      setState(() {
+        recentRides = result.take(3).toList();
+        loadingRecentRides = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        loadingRecentRides = false;
+      });
+
+      debugPrint("Recent rides error: $e");
+    }
+  }
   // ============================================================
   // CALCULATE FARE
   // ============================================================
@@ -1049,6 +1148,65 @@ class _RideHomeState extends State<RideHome> {
                         ),
                       ),
                     ],
+
+                    const SizedBox(height: 25),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          "Recent rides",
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w800,
+                            color: isDark ? Colors.white : Colors.black87,
+                          ),
+                        ),
+
+                        TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => const RideHistoryScreen(),
+                              ),
+                            );
+                          },
+                          child: const Text(
+                            "View all",
+                            style: TextStyle(
+                              color: senmiRidePurple,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    if (loadingRecentRides)
+                      const Center(
+                        child: Padding(
+                          padding: EdgeInsets.all(15),
+                          child: CircularProgressIndicator(
+                            color: senmiRidePurple,
+                          ),
+                        ),
+                      )
+                    else if (recentRides.isEmpty)
+                      Text(
+                        "Your recent rides will appear here.",
+                        style: TextStyle(
+                          color: isDark ? Colors.white54 : Colors.black54,
+                          fontSize: 13,
+                        ),
+                      )
+                    else
+                      ...recentRides.whereType<Map>().map((ride) {
+                        return _recentRideCard(
+                          Map<String, dynamic>.from(ride),
+                          isDark,
+                        );
+                      }),
 
                     const SizedBox(height: 18),
 
