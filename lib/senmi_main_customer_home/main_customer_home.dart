@@ -279,7 +279,7 @@ class _MainCustomerHomeState extends State<MainCustomerHome> {
                 ],
               ),
 
-              const SizedBox(height: 65),
+              const SizedBox(height: 80),
 
               // ==================================================
               // PROFESSIONAL SENMI JOURNEY ANIMATION
@@ -398,14 +398,18 @@ class _BottomMovingAnimationState extends State<_BottomMovingAnimation>
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      height: 100,
+      height: 75,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF281044), Color(0xFF581C87), Color(0xFF32105D)],
+          colors: [
+            Color.fromARGB(255, 60, 24, 101),
+            Color.fromARGB(255, 105, 48, 149),
+            Color.fromARGB(255, 91, 36, 163),
+          ],
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
             color: senmiPurple.withOpacity(0.20),
@@ -486,21 +490,21 @@ class _BottomMovingAnimationState extends State<_BottomMovingAnimation>
                   // PICKUP PIN
                   const Positioned(
                     left: 25,
-                    bottom: 60,
+                    bottom: 40,
                     child: _JourneyPin(icon: Icons.my_location_rounded),
                   ),
 
                   // DESTINATION PIN
                   const Positioned(
                     right: 25,
-                    bottom: 60,
+                    bottom: 40,
                     child: _JourneyPin(icon: Icons.location_on_rounded),
                   ),
 
                   // MOVING CAR
                   Positioned(
                     left: carLeft,
-                    bottom: 47,
+                    bottom: 16,
                     child: const _SenmiCar(),
                   ),
 
